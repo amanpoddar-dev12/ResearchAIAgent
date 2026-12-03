@@ -217,8 +217,18 @@ def _report_prose(text: str, state: ResearchState, evidence, numbers: dict[str, 
     return "\n\n".join(accepted)
 
 
+def _space_compact_units(quote: str) -> str:
+    """Recognize common attached units without altering the stored citation."""
+    return re.sub(
+        r"(?<=\d)(?=(?:kWh|MWh|GWh|TWh|kW|MW|GW|TW|W|ms|kg|km|cm|mm|GB|MB|TB|Hz|kHz|MHz|GHz)\b)",
+        " ",
+        quote,
+    )
+
+
 def _cell_occurs(value, quote: str) -> bool:
     """Match numeric tokens exactly; never let 20 match 2020 or 12 match 12.5."""
+    quote = _space_compact_units(quote)
     if isinstance(value, bool) or value is None or isinstance(value, (list, dict)):
         return False
     if isinstance(value, (int, float)):
@@ -238,6 +248,7 @@ def _cell_occurs(value, quote: str) -> bool:
 
 def _metric_matches(value, label: str, row_label, quote: str) -> bool:
     """Reject swaps between metrics/units, even when both numbers occur in a quote."""
+    quote = _space_compact_units(quote)
     from decimal import Decimal, InvalidOperation
     if not isinstance(value, (int, float)) or isinstance(value, bool):
         return True
